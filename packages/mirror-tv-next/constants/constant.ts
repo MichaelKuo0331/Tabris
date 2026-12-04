@@ -6,7 +6,9 @@ const META_SITE_URL = 'https://www.mnews.tw'
 const TV_AD_ADMIN_OEN_URL = 'https://mnews.oen.tw/'
 const CUSTOMER_SERVICE_EMAIL = 'mnews.cs@mnews.tw'
 const MISO_API_KEY = 'IHtn9b9tfPsO1EQpGV74OMf2syhELb6XVZe8u9FT'
-const GCP_PROJECT_ID = 'mirror-tv-275709'
+// GCP project that receives the page-view Cloud Logging entries (server-side).
+// Unset or empty keeps the current project; the browser bundle always uses the default.
+const GCP_PROJECT_ID = process.env.GCP_PROJECT_ID || 'mirror-tv-275709'
 const GCP_LOG_NAME_PREFIX = 'mnews'
 
 const HEADER_BOTTOM_LINKS = {
