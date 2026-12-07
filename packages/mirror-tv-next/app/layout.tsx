@@ -21,6 +21,7 @@ import { fetchStaticJson } from '~/utils/fetch-static-json'
 import styles from '../styles/pages/layout.module.scss'
 import GptHiddenSlot from '~/components/ads/gpt/gpt-hidden-slot'
 import GptAnchor from '~/components/ads/gpt/gpt-anchor'
+import FontLoader from '~/app/font-loader'
 
 const NOTO_SANS_TC_STYLESHEET =
   'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300..900&display=swap'
@@ -63,8 +64,7 @@ export default async function RootLayout({
     value: Record<string, unknown> | undefined
   ) => {
     const data = value as
-      | Awaited<ReturnType<typeof getLatestPostsAside>>
-      | undefined
+      Awaited<ReturnType<typeof getLatestPostsAside>> | undefined
     return data?.data?.allPosts || []
   }
 
@@ -108,7 +108,7 @@ export default async function RootLayout({
           href="https://fonts.gstatic.com"
           crossOrigin="anonymous"
         />
-        <link href={NOTO_SANS_TC_STYLESHEET} rel="stylesheet" />
+        <FontLoader href={NOTO_SANS_TC_STYLESHEET} />
       </head>
       <GoogleTagManager gtmId={GTM_ID} />
       <Script
