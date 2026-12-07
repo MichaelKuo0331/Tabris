@@ -1,7 +1,6 @@
 import { getFirstElement } from '~/utils/common'
 import styles from './_styles/headers-block.module.scss'
 import { ApiDataBlockType, type ApiDataBlockBase } from './type'
-import { sanitizeHtmlForAmp } from '~/utils/amp'
 
 export interface ApiHeadersBlock extends ApiDataBlockBase {
   type:
@@ -14,19 +13,14 @@ export interface ApiHeadersBlock extends ApiDataBlockBase {
 const HeadersBlock = ({
   data,
   blockType,
-  isAmp,
 }: {
   data: ApiHeadersBlock
   blockType:
     | ApiDataBlockType.HeaderOne
     | ApiDataBlockType.HeaderTwo
     | ApiDataBlockType.HeaderThree
-  isAmp?: boolean
 }) => {
-  const blockContentData = getFirstElement(data.content)
-  const content = isAmp
-    ? sanitizeHtmlForAmp(blockContentData)
-    : blockContentData
+  const content = getFirstElement(data.content)
 
   const renderHeader = () => {
     switch (blockType) {

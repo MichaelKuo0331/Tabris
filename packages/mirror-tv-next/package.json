@@ -8,9 +8,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "start-amp-proxy-server": "node amp-proxy-server.js",
-    "dev:with-proxy": "PROXY_AMP=true PROXY_SERVER_PORT=3000 PROXIED_SERVER_PORT=3001 concurrently \"next dev -p 3001\" \"node amp-proxy-server.js\""
+    "lint": "next lint"
   },
   "dependencies": {
     "@apollo/client": "^4.2.11",
@@ -23,10 +21,8 @@
     "@unpic/react": "^1.0.2",
     "axios": "^1.19.0",
     "dayjs": "^1.11.21",
-    "express": "^5.2.1",
     "graphql": "^17.0.2",
     "graphql-tag": "^2.12.7",
-    "http-proxy-middleware": "^4.2.0",
     "js-cookie": "^3.0.5",
     "next": "15.5.23",
     "react": "^19.2.8",
@@ -52,7 +48,6 @@
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "concurrently": "^10.0.4",
     "eslint": "^9",
     "eslint-config-next": "^15.5.23",
     "eslint-config-prettier": "^9",

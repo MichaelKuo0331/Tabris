@@ -16,13 +16,7 @@ export interface ApiDataYoutube extends ApiDataBlockBase {
   styles: Record<string, string>
 }
 
-const YoutubeBlock = ({
-  data,
-  isAmp,
-}: {
-  data: ApiDataYoutube
-  isAmp?: boolean
-}) => {
+const YoutubeBlock = ({ data }: { data: ApiDataYoutube }) => {
   const youtubeData = data.content[0]
   const rawYoutubeId = youtubeData.youtubeId
   const youtubeDescription = youtubeData.description
@@ -42,21 +36,11 @@ const YoutubeBlock = ({
 
   return (
     <div className={styles.youtubeContainer}>
-      {isAmp ? (
-        <amp-youtube
-          data-videoid={youtubeId}
-          width="480"
-          height="270"
-          layout="responsive"
-          className={styles.youtubeIframe}
-        ></amp-youtube>
-      ) : (
-        <iframe
-          src={youtubeUrl}
-          title={youtubeDescription}
-          className={styles.youtubeIframe}
-        />
-      )}
+      <iframe
+        src={youtubeUrl}
+        title={youtubeDescription}
+        className={styles.youtubeIframe}
+      />
     </div>
   )
 }

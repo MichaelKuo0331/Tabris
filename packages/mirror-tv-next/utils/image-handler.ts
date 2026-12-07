@@ -258,15 +258,4 @@ function formateHeroImage(
   }
 }
 
-const getHeroImageOfAmp = (heroImage: PostImage): string => {
-  return (
-    heroImage.w800 ??
-    heroImage.w1600 ??
-    heroImage.w2400 ??
-    heroImage.w3200 ??
-    heroImage.w400 ??
-    '/images/default-og-img.jpg'
-  )
-}
-
-export { formateHeroImage, getHeroImageOfAmp }
+export { formateHeroImage }

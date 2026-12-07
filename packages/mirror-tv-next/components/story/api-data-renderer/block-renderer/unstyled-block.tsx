@@ -5,7 +5,6 @@ import {
   type ApiDataSection,
   ApiDataBlockType,
 } from './type'
-import { sanitizeHtmlForAmp } from '~/utils/amp'
 import { getFirstElement } from '~/utils/common'
 import AnnotationBlock from './annotation-block'
 
@@ -57,16 +56,13 @@ function parseUnstyledContent(html: string): UnstyledPart[] {
 const UnstyledBlock = ({
   data,
   className,
-  isAmp,
 }: {
   data: ApiDataUnstyled | ApiDataSection
   className?: string
-  isAmp?: boolean
 }) => {
-  const rawContent = Array.isArray(data.content)
+  const content = Array.isArray(data.content)
     ? getFirstElement(data.content)
     : data.content
-  const content = isAmp ? sanitizeHtmlForAmp(rawContent) : rawContent
 
   const hasInlineAnnotation =
     typeof content === 'string' &&

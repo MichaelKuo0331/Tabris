@@ -25,7 +25,6 @@ import {
   FILTERED_SLUG,
 } from '~/constants/constant'
 import type { SinglePost } from '~/graphql/query/story'
-import { SITE_URL } from '~/constants/environment-variables'
 
 import ContainerFullScreenAds from '~/components/ads/gpt/gpt-popup'
 import MisoPageView from '~/components/tracking/miso-pageview'
@@ -378,7 +377,6 @@ const StoryPage = async (props: StoryPageTypes) => {
       <MisoPageView productIds={`story_${params.slug}`} />
       <GA4SourceTracking source={source} />
       <Article18Warning isAdult={!!isAdult} />
-      <link rel="amphtml" href={`${SITE_URL}/story/amp/${params.slug}`} />
       <section className={styles.article}>
         <ContainerFullScreenAds adUnit="mnews_m_320x480_News" />
         <ArticleHeroImageAndVideo
