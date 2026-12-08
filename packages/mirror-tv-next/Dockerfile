@@ -37,19 +37,10 @@ COPY --from=builder /monorepo/packages/mirror-tv-next/.next/standalone ./
 COPY --from=builder /monorepo/packages/mirror-tv-next/.next/static ./packages/mirror-tv-next/.next/static
 COPY --from=builder /monorepo/packages/mirror-tv-next/public ./packages/mirror-tv-next/public
 
-# Copy run script and AMP proxy into the same directory as server.js
+# Copy run script into the same directory as server.js
 COPY --from=builder /monorepo/packages/mirror-tv-next/run.sh ./packages/mirror-tv-next/
-COPY --from=builder /monorepo/packages/mirror-tv-next/amp-proxy-server.js ./packages/mirror-tv-next/
 
 WORKDIR /app/packages/mirror-tv-next
-
-# Install runtime dependencies for amp-proxy-server.js
-# Next.js standalone tracing does not cover non-Next.js entry points.
-COPY --from=builder /monorepo/packages/mirror-tv-next/package.json ./
-# --legacy-peer-deps: @readr-media/react-image@2.2.10 declares react@"18.2.0" as an exact
-# peer dependency. After upgrading to React 19, npm strict peer resolution rejects the install.
-# The package works at runtime regardless; this flag skips the peer dep check.
-RUN npm install --omit=dev --legacy-peer-deps
 
 RUN chmod +x run.sh
 

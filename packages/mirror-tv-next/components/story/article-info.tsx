@@ -50,9 +50,7 @@ export default function ArticleInfo({
       <section className={styles.categoryAndPublishTime}>
         <span className={styles.category}>{category?.title}</span>
         {publishTime && publishDateTime && (
-          <time dateTime={publishDateTime} className="amp-pub-cat-publishTime">
-            {publishTime}
-          </time>
+          <time dateTime={publishDateTime}>{publishTime}</time>
         )}
       </section>
       <h1 className={styles.title}>{title}</h1>

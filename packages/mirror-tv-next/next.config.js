@@ -17,6 +17,16 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/**': ['../../node_modules/.pnpm/graphql@*/node_modules/graphql/**/*.mjs'],
   },
+  async redirects() {
+    return [
+      // AMP pages have been removed; send legacy AMP URLs to the regular story page
+      {
+        source: '/story/amp/:slug',
+        destination: '/story/:slug',
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {

@@ -18,13 +18,7 @@ export interface ApiDataVideo extends ApiDataBlockBase {
   style: Record<string, string>
 }
 
-const VideoBlock = ({
-  data,
-  isAmp,
-}: {
-  data: ApiDataVideo
-  isAmp?: boolean
-}) => {
+const VideoBlock = ({ data }: { data: ApiDataVideo }) => {
   const videoContent = data.content[0]
 
   if (!videoContent || !videoContent.url) {
@@ -52,17 +46,7 @@ const VideoBlock = ({
   return (
     <div className={styles.videoContainer}>
       {videoContent.youtubeUrl ? (
-        <YoutubeBlock isAmp={isAmp} data={youtubeData} />
-      ) : isAmp ? (
-        <div
-          style={{ width: '100%', aspectRatio: '16/9', position: 'relative' }}
-        >
-          {/* <amp-video src={videoUrl} layout="fill">
-            <source src={videoUrl} type="video/mp4" />
-            <source src={videoUrl} type="video/webm" />
-            <source src={videoUrl} type="video/ogg" />
-          </amp-video> */}
-        </div>
+        <YoutubeBlock data={youtubeData} />
       ) : (
         <video
           preload="metadata"
