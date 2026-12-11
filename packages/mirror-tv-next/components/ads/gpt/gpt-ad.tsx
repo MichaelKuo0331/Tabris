@@ -2,9 +2,12 @@
 
 import { useEffect } from 'react'
 import dynamic from 'next/dynamic'
+import useWindowDimensions from '~/hooks/use-window-dimensions'
+import { isAuManagedAdUnit } from '~/utils/au-ad'
 import {
   getAdWidth,
   resolveAdSlot,
+  shouldDisplayAdSlot,
   type ResolvedAdSlot,
 } from '~/utils/gpt-ad'
 import type { GPTAdProps } from './gpt-ad-client'
@@ -46,6 +49,12 @@ export default function GPTAd({
     return null
   }
 
+  if (isAuManagedAdUnit(adUnit)) {
+    return (
+      <AuManagedGptAdSlot slot={slot} adUnit={adUnit} className={className} />
+    )
+  }
+
   return (
     <GPTAdSlot
       slot={slot}
@@ -57,6 +66,21 @@ export default function GPTAd({
   )
 }
 
+function AuManagedGptAdSlot({
+  slot,
+  adUnit,
+  className,
+}: GPTAdProps & { slot: ResolvedAdSlot }) {
+  const { width = 0 } = useWindowDimensions()
+  useWarnDuplicateGptDivId(adUnit, slot.gptDivId)
+
+  if (!width || !shouldDisplayAdSlot(slot, width)) {
+    return null
+  }
+
+  return <GptAdMarkup slot={slot} className={className} />
+}
+
 function GPTAdSlot({
   slot,
   adUnit,
@@ -66,6 +90,25 @@ function GPTAdSlot({
 }: GPTAdProps & { slot: ResolvedAdSlot }) {
   useWarnDuplicateGptDivId(adUnit, slot.gptDivId)
 
+  return (
+    <>
+      <GptAdMarkup slot={slot} className={className} />
+      <GPTAdClient
+        adUnit={adUnit}
+        onSlotRequested={onSlotRequested}
+        onSlotRenderEnded={onSlotRenderEnded}
+      />
+    </>
+  )
+}
+
+function GptAdMarkup({
+  slot,
+  className,
+}: {
+  slot: ResolvedAdSlot
+  className?: string
+}) {
   const adWidth = slot.cssWidth ? `${slot.cssWidth}px` : getAdWidth(slot.adSize)
 
   return (
@@ -73,9 +116,7 @@ function GPTAdSlot({
       className={`${styles.reserver} ${DEVICE_CLASS[slot.device]}${
         className ? ` ${className}` : ''
       }`}
-      style={
-        slot.minHeight ? { minHeight: `${slot.minHeight}px` } : undefined
-      }
+      style={slot.minHeight ? { minHeight: `${slot.minHeight}px` } : undefined}
     >
       <div
         className={`${styles.wrapper} gpt-ad`}
@@ -93,11 +134,6 @@ function GPTAdSlot({
           id={slot.gptDivId}
         />
       </div>
-      <GPTAdClient
-        adUnit={adUnit}
-        onSlotRequested={onSlotRequested}
-        onSlotRenderEnded={onSlotRenderEnded}
-      />
     </div>
   )
 }

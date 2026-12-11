@@ -11,5 +11,9 @@ declare module '*.css'
 declare global {
   interface Window {
     googletag: googletag.Googletag
+    /**
+     * adGeek au.js：換頁後重跑 Prebid。置底版位須由對方排除，不在這次重跑裡。
+     */
+    breaktimeReExecuteGpt?: () => void
   }
 }

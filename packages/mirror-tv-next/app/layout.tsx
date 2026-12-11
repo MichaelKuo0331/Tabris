@@ -19,6 +19,7 @@ import type { HeaderData, RawHeaderJson, RawSponsor } from '~/types/header'
 import { handleResponse } from '~/utils'
 import { fetchStaticJson } from '~/utils/fetch-static-json'
 import styles from '../styles/pages/layout.module.scss'
+import AuAdRefresh from '~/components/ads/au-ad-refresh'
 import GptHiddenSlot from '~/components/ads/gpt/gpt-hidden-slot'
 import GptAnchor from '~/components/ads/gpt/gpt-anchor'
 import FontLoader from '~/app/font-loader'
@@ -112,6 +113,12 @@ export default async function RootLayout({
       </head>
       <GoogleTagManager gtmId={GTM_ID} />
       <Script
+        id="au-js"
+        strategy="beforeInteractive"
+        async
+        src="https://au.adhacker.online/js/au.js"
+      />
+      <Script
         async
         src="https://securepubads.g.doubleclick.net/tag/js/gpt.js"
       />
@@ -183,6 +190,7 @@ export default async function RootLayout({
             <Footer />
             <GptHiddenSlot adUnit="mnews_refresh" />
             <GptAnchor />
+            <AuAdRefresh />
           </DataProvider>
         </ReferrerProvider>
       </body>

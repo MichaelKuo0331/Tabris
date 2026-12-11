@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import useWindowDimensions from '~/hooks/use-window-dimensions'
 import type { SlotRenderEndedEvent, SlotRequestedEvent } from '~/types/event'
+import { isAuManagedAdUnit } from '~/utils/au-ad'
 import {
   resolveAdSlot,
   shouldDisplayAdSlot,
@@ -39,7 +40,7 @@ export default function GPTAdClient({
   onSlotRenderEndedRef.current = onSlotRenderEnded
 
   useEffect(() => {
-    if (!width || !adUnit) {
+    if (!width || !adUnit || isAuManagedAdUnit(adUnit)) {
       return
     }
 
@@ -69,6 +70,7 @@ export default function GPTAdClient({
       !adUnitPath ||
       !gptDivId ||
       !adSize ||
+      isAuManagedAdUnit(adUnit) ||
       typeof window === 'undefined' ||
       !window.googletag
     ) {
@@ -141,7 +143,7 @@ export default function GPTAdClient({
         }
       })
     }
-  }, [shouldShowAd, adUnitPath, gptDivId, adSize])
+  }, [shouldShowAd, adUnitPath, gptDivId, adSize, adUnit])
 
   return null
 }
