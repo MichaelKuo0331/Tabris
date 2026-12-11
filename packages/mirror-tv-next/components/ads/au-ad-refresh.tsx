@@ -7,27 +7,32 @@ import { mediaSize } from '~/constants/ads'
 import { AU_AD_UNIT, getAuAdDivId, isAuArticlePath } from '~/utils/au-ad'
 
 /**
- * 文章換頁後請 au.js 重投文中、文中上。
- * 第一次載入不呼叫。置底不在這次重跑（對方函式須排除該 div）。
- * 桌機不渲染這三個 div，因此不呼叫。
+ * 文章換頁後請 au.js 重投文中、文中上。仍等 middle div 出現才呼叫。
+ * 略過的是進站後第一次 effect，不是「網址等於第一頁」。
+ * 每個 pathname 最多打一次。寬度未知或桌機先不標記，縮到行動版時還能打。
+ * 置底不在這次重跑（對方函式須排除該 div）。
  */
 export default function AuAdRefresh() {
   const pathname = usePathname() ?? ''
-  const { width = 0 } = useWindowDimensions()
-  const initialPathname = useRef<string | null>(null)
+  const { width } = useWindowDimensions()
+  const handledPathRef = useRef<string | null>(null)
 
   useEffect(() => {
-    if (initialPathname.current === null) {
-      initialPathname.current = pathname
+    if (handledPathRef.current === null) {
+      handledPathRef.current = pathname
       return
     }
 
-    if (
-      pathname === initialPathname.current ||
-      width <= 0 ||
-      width >= mediaSize.xl ||
-      !isAuArticlePath(pathname)
-    ) {
+    if (handledPathRef.current === pathname) {
+      return
+    }
+
+    if (!isAuArticlePath(pathname)) {
+      handledPathRef.current = pathname
+      return
+    }
+
+    if (width === undefined || width >= mediaSize.xl) {
       return
     }
 
@@ -36,24 +41,23 @@ export default function AuAdRefresh() {
       return
     }
 
-    let called = false
-    const run = () => {
-      if (called) {
+    const refresh = () => {
+      if (handledPathRef.current === pathname) {
         return
       }
-      called = true
+      handledPathRef.current = pathname
       window.breaktimeReExecuteGpt?.()
     }
 
     if (document.getElementById(middleDivId)) {
-      run()
+      refresh()
       return
     }
 
-    const observer = new MutationObserver(() => {
+    const observer = new MutationObserver((_mutations, current) => {
       if (document.getElementById(middleDivId)) {
-        observer.disconnect()
-        run()
+        current.disconnect()
+        refresh()
       }
     })
     observer.observe(document.body, { childList: true, subtree: true })
