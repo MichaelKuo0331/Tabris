@@ -21,9 +21,13 @@ const DEVICE_CLASS = {
   ALL: styles.deviceAll,
 } as const
 
-function useWarnDuplicateGptDivId(adUnit: string, gptDivId: string) {
+function useWarnDuplicateGptDivId(
+  adUnit: string,
+  gptDivId: string,
+  active = true
+) {
   useEffect(() => {
-    if (process.env.NODE_ENV !== 'development') {
+    if (!active || process.env.NODE_ENV !== 'development') {
       return
     }
 
@@ -35,7 +39,7 @@ function useWarnDuplicateGptDivId(adUnit: string, gptDivId: string) {
         `[GPTAd] duplicate id ${gptDivId} (adUnit=${adUnit}), count=${count}`
       )
     }
-  }, [adUnit, gptDivId])
+  }, [active, adUnit, gptDivId])
 }
 
 export default function GPTAd({
@@ -72,13 +76,18 @@ function AuManagedGptAdSlot({
   className,
 }: GPTAdProps & { slot: ResolvedAdSlot }) {
   const { width = 0 } = useWindowDimensions()
-  useWarnDuplicateGptDivId(adUnit, slot.gptDivId)
+  const showSlot = Boolean(width) && shouldDisplayAdSlot(slot, width)
+  useWarnDuplicateGptDivId(adUnit, slot.gptDivId, showSlot)
 
-  if (!width || !shouldDisplayAdSlot(slot, width)) {
+  // 有預設高度的版位先畫佔位，GAM div 等行動版寬度才放，讓 au.js arrive 接住。
+  // 錨底沒有 min-height，寬度未知或桌機時不放進 DOM。
+  if (!slot.minHeight && !showSlot) {
     return null
   }
 
-  return <GptAdMarkup slot={slot} className={className} />
+  return (
+    <GptAdMarkup slot={slot} className={className} includeAdDiv={showSlot} />
+  )
 }
 
 function GPTAdSlot({
@@ -105,9 +114,11 @@ function GPTAdSlot({
 function GptAdMarkup({
   slot,
   className,
+  includeAdDiv = true,
 }: {
   slot: ResolvedAdSlot
   className?: string
+  includeAdDiv?: boolean
 }) {
   const adWidth = slot.cssWidth ? `${slot.cssWidth}px` : getAdWidth(slot.adSize)
 
@@ -119,20 +130,22 @@ function GptAdMarkup({
       style={slot.minHeight ? { minHeight: `${slot.minHeight}px` } : undefined}
     >
       <div
-        className={`${styles.wrapper} gpt-ad`}
+        className={`${styles.wrapper}${includeAdDiv ? ' gpt-ad' : ''}`}
         style={
           slot.minHeight ? { minHeight: `${slot.minHeight}px` } : undefined
         }
       >
-        <div
-          className={styles.ad}
-          style={{
-            maxWidth: '100%',
-            textAlign: 'center',
-            width: adWidth || 'unset',
-          }}
-          id={slot.gptDivId}
-        />
+        {includeAdDiv ? (
+          <div
+            className={styles.ad}
+            style={{
+              maxWidth: '100%',
+              textAlign: 'center',
+              width: adWidth || 'unset',
+            }}
+            id={slot.gptDivId}
+          />
+        ) : null}
       </div>
     </div>
   )
